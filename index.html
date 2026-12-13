@@ -1,0 +1,809 @@
+!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 Portal - تجربة عام جديد طرطشة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;900&family=Orbitron:wght@600;800&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #07060c;
+      --gold: #ffd166;
+      --cyan: #00f5d4;
+      --magenta: #ff2a85;
+      --purple: #7b2cbf;
+      --glass: rgba(18, 15, 32, 0.72);
+      --glass-border: rgba(255, 209, 102, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 25%, #1c1235 0%, #0b0814 55%, var(--bg-void) 100%);
+      color: #fff;
+      font-family: 'Cairo', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      padding: 18px;
+    }
+
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ================= بوابة 2027 التفاعلية ================= */
+    .portal-gate {
+      width: 100%;
+      min-height: 430px;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 36px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75), 0 0 40px rgba(123, 44, 191, 0.25);
+      transition: all 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .portal-gate.hidden {
+      display: none;
+    }
+
+    .orbit-ring {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .orbit-ring::before,
+    .orbit-ring::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+    }
+
+    .orbit-ring::before {
+      border-top-color: var(--gold);
+      border-right-color: var(--cyan);
+      animation: spinSlow 4.5s linear infinite;
+    }
+
+    .orbit-ring::after {
+      inset: 12px;
+      border-bottom-color: var(--magenta);
+      border-left-color: var(--gold);
+      animation: spinReverse 3.2s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinReverse {
+      to { transform: rotate(-360deg); }
+    }
+
+    .launch-btn {
+      position: relative;
+      z-index: 2;
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ff2a85 0%, #7b2cbf 55%, #00bbf9 100%);
+      color: #fff;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 900;
+      font-size: 1.15rem;
+      line-height: 1.25;
+      box-shadow: 0 0 30px rgba(255, 42, 133, 0.55), inset 0 0 14px rgba(255, 255, 255, 0.35);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .launch-btn:hover {
+      transform: scale(1.07);
+      box-shadow: 0 0 42px rgba(0, 245, 212, 0.7), inset 0 0 18px rgba(255, 255, 255, 0.45);
+    }
+
+    .launch-btn:active {
+      transform: scale(0.96);
+    }
+
+    .gate-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      background: linear-gradient(90deg, var(--gold), #fff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .gate-sub {
+      color: #d6cfe8;
+      font-size: 0.98rem;
+      max-width: 420px;
+      line-height: 1.6;
+    }
+
+    .countdown-display {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3.4rem;
+      font-weight: 800;
+      color: var(--cyan);
+      text-shadow: 0 0 25px rgba(0, 245, 212, 0.8);
+      margin-top: 12px;
+      min-height: 64px;
+      display: none;
+    }
+
+    /* ================= بطاقة 2027 بعد الانطلاق ================= */
+    .celebration-card {
+      display: none;
+      width: 100%;
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 26px 22px 30px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 50px rgba(255, 209, 102, 0.16);
+      text-align: center;
+      animation: cardPop 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .celebration-card.active {
+      display: block;
+    }
+
+    @keyframes cardPop {
+      from {
+        opacity: 0;
+        transform: translateY(28px) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .top-pill {
+      display: inline-block;
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      background: rgba(255, 209, 102, 0.14);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .tree-stage {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 4px 0 8px;
+    }
+
+    #treeCanvas {
+      width: 270px;
+      height: 295px;
+      max-width: 100%;
+    }
+
+    .en-headline {
+      font-family: 'Cinzel', serif;
+      font-size: 2.1rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      direction: ltr;
+      background: linear-gradient(90deg, #ffd166, #ff70a6, #00f5d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: all 0.8s ease;
+    }
+
+    .ar-message-box {
+      margin: 14px auto 18px;
+      padding: 18px 18px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: all 0.9s ease 0.25s;
+    }
+
+    .ar-main {
+      font-family: 'Amiri', serif;
+      font-size: 1.65rem;
+      color: var(--gold);
+      line-height: 1.55;
+      margin-bottom: 8px;
+    }
+
+    .ar-sub {
+      font-size: 1.02rem;
+      color: #efeaf8;
+      line-height: 1.75;
+    }
+
+    .reveal {
+      opacity: 1 !important;
+      transform: translateY(0) !important;
+    }
+
+    /* مؤشر الموجات الصوتية للبوت */
+    .wave-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      margin-bottom: 14px;
+    }
+
+    .wave-bar span {
+      display: block;
+      width: 5px;
+      height: 8px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, var(--cyan), var(--magenta));
+      transition: height 0.2s ease;
+    }
+
+    .wave-bar.speaking span {
+      animation: waveBounce 0.65s ease-in-out infinite;
+    }
+
+    .wave-bar.speaking span:nth-child(2) { animation-delay: 0.1s; }
+    .wave-bar.speaking span:nth-child(3) { animation-delay: 0.2s; }
+    .wave-bar.speaking span:nth-child(4) { animation-delay: 0.3s; }
+    .wave-bar.speaking span:nth-child(5) { animation-delay: 0.15s; }
+
+    @keyframes waveBounce {
+      0%, 100% { height: 7px; }
+      50% { height: 26px; }
+    }
+
+    /* أزرار التحكم */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .ctrl-btn {
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 209, 102, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .ctrl-btn.primary {
+      background: linear-gradient(135deg, #ff2a85, #7b2cbf);
+      border-color: transparent;
+      box-shadow: 0 8px 24px rgba(255, 42, 133, 0.35);
+    }
+
+    .bot-log {
+      margin-top: 12px;
+      font-size: 0.86rem;
+      color: var(--cyan);
+      min-height: 22px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+
+  <main class="app-shell">
+    <!-- بوابة الدخول التفاعلية -->
+    <section class="portal-gate" id="portalGate">
+      <div class="orbit-ring">
+        <button class="launch-btn" id="startBtn" onclick="begin2027Experience()">
+          افتح بوابة<br>2027 ✨
+        </button>
+      </div>
+      <h1 class="gate-title">NEW YEAR 2027</h1>
+      <p class="gate-sub">
+        اضغط لبدء العد التنازلي وإطلاق الألعاب النارية ورسم شجرة الكريسماس مع اللحن الاحتفالي وقراءة البوت للتهنئة بالعربي والإنجليزي
+      </p>
+      <div class="countdown-display" id="countdown"></div>
+    </section>
+
+    <!-- بطاقة التهنئة الرئيسية -->
+    <section class="celebration-card" id="celebrationCard">
+      <div class="top-pill">🎆 EDITION 2027 • احتفالية العام الجديد</div>
+
+      <div class="tree-stage">
+        <canvas id="treeCanvas" width="300" height="330"></canvas>
+      </div>
+
+      <div class="en-headline" id="enText">HAPPY NEW YEAR 2027</div>
+
+      <div class="ar-message-box" id="arBox">
+        <div class="ar-main">كل سنة وأنتم طيبين وسنة جديدة سعيدة عليكم 🎉</div>
+        <p class="ar-sub">
+          يا رب 2027 تكون سنة خير وبركة وطاقة إيجابية، وتحققوا فيها كل اللي بتتمنوه وزيادة، وفرحة ونجاحات ما بتخلصش ✨🚀
+        </p>
+      </div>
+
+      <div class="wave-bar" id="waveBar">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="actions">
+        <button class="ctrl-btn primary" onclick="speakBilingualMessage()">🎙️ البوت يقرأ (عربي + إنجليزي)</button>
+        <button class="ctrl-btn" id="musicToggleBtn" onclick="toggleFestiveMusic()">🎶 تشغيل / إيقاف اللحن</button>
+        <button class="ctrl-btn" onclick="triggerFireworksBurst(18)">🎇 ألعاب نارية</button>
+      </div>
+
+      <div class="bot-log" id="botLog">جاهز لسماع التهنئة...</div>
+    </section>
+  </main>
+
+  <script>
+    /* ================= 1. الألعاب النارية والنجوم على الخلفية ================= */
+    const fxCanvas = document.getElementById('fxCanvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let particles = [];
+    let bgStars = [];
+
+    function resizeFx() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+      bgStars = Array.from({ length: 75 }, () => ({
+        x: Math.random() * fxCanvas.width,
+        y: Math.random() * fxCanvas.height,
+        r: Math.random() * 1.8 + 0.5,
+        a: Math.random() * 0.7 + 0.2,
+        s: (Math.random() - 0.5) * 0.02
+      }));
+    }
+    window.addEventListener('resize', resizeFx);
+    resizeFx();
+
+    const palette = ['#ffd166', '#00f5d4', '#ff2a85', '#9b5de5', '#ff9f1c', '#ffffff'];
+
+    function spawnFirework(x, y) {
+      const count = 42;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+        const speed = Math.random() * 4.5 + 1.5;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: Math.random() * 0.018 + 0.012,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          size: Math.random() * 2.8 + 1.4
+        });
+      }
+    }
+
+    function triggerFireworksBurst(times = 6) {
+      for (let i = 0; i < times; i++) {
+        setTimeout(() => {
+          const x = Math.random() * fxCanvas.width * 0.8 + fxCanvas.width * 0.1;
+          const y = Math.random() * fxCanvas.height * 0.45 + fxCanvas.height * 0.08;
+          spawnFirework(x, y);
+        }, i * 160);
+      }
+    }
+
+    function renderFx() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+      for (const st of bgStars) {
+        st.a += st.s;
+        if (st.a < 0.15) st.a = 0.15;
+        if (st.a > 0.9) st.a = 0.9;
+        fxCtx.fillStyle = `rgba(255, 250, 235, ${st.a})`;
+        fxCtx.beginPath();
+        fxCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        fxCtx.fill();
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.06; // جاذبية خفيفة
+        p.vx *= 0.985;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, p.alpha);
+        fxCtx.fillStyle = p.color;
+        fxCtx.shadowBlur = 10;
+        fxCtx.shadowColor = p.color;
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fxCtx.fill();
+        fxCtx.restore();
+      }
+
+      requestAnimationFrame(renderFx);
+    }
+    renderFx();
+
+    /* ================= 2. لحن الكريسماس والاحتفال (Web Audio API) ================= */
+    let audioCtx = null;
+    let musicRunning = false;
+    let noteTimer = null;
+
+    const carolNotes = [
+      [329.63, 0.24], [329.63, 0.24], [329.63, 0.48],
+      [329.63, 0.24], [329.63, 0.24], [329.63, 0.48],
+      [329.63, 0.24], [392.00, 0.24], [261.63, 0.32], [293.66, 0.16], [329.63, 0.72],
+      [349.23, 0.24], [349.23, 0.24], [349.23, 0.32], [349.23, 0.16],
+      [349.23, 0.24], [329.63, 0.24], [329.63, 0.24], [329.63, 0.24],
+      [392.00, 0.24], [392.00, 0.24], [349.23, 0.24], [293.66, 0.24], [261.63, 0.75]
+    ];
+
+    function startFestiveMusic() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      musicRunning = true;
+      document.getElementById('musicToggleBtn').textContent = '⏸️ إيقاف اللحن';
+
+      let idx = 0;
+      function stepNote() {
+        if (!musicRunning) return;
+        const [freq, dur] = carolNotes[idx];
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.12, audioCtx.currentTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + dur);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+
+        idx = (idx + 1) % carolNotes.length;
+        const gap = idx === 0 ? 1100 : dur * 1000 + 55;
+        noteTimer = setTimeout(stepNote, gap);
+      }
+      stepNote();
+    }
+
+    function stopFestiveMusic() {
+      musicRunning = false;
+      clearTimeout(noteTimer);
+      document.getElementById('musicToggleBtn').textContent = '🎶 تشغيل اللحن';
+    }
+
+    function toggleFestiveMusic() {
+      if (musicRunning) stopFestiveMusic();
+      else startFestiveMusic();
+    }
+
+    /* ================= 3. رسم شجرة الكريسماس المتحركة ================= */
+    function drawAnimatedTree(doneCallback) {
+      const canvas = document.getElementById('treeCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const outline = [
+        { x: 150, y: 46 },
+        { x: 104, y: 118 },
+        { x: 128, y: 118 },
+        { x: 78,  y: 190 },
+        { x: 108, y: 190 },
+        { x: 52,  y: 262 },
+        { x: 248, y: 262 },
+        { x: 192, y: 190 },
+        { x: 222, y: 190 },
+        { x: 172, y: 118 },
+        { x: 196, y: 118 },
+        { x: 150, y: 46 }
+      ];
+
+      let seg = 0;
+      let t = 0;
+
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // الجذع
+        ctx.fillStyle = '#6d4c41';
+        ctx.fillRect(133, 262, 34, 42);
+
+        // رسم المسار المضيء
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(outline[0].x, outline[0].y);
+        for (let i = 0; i < seg; i++) {
+          ctx.lineTo(outline[i + 1].x, outline[i + 1].y);
+        }
+        if (seg < outline.length - 1) {
+          const a = outline[seg];
+          const b = outline[seg + 1];
+          ctx.lineTo(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
+        }
+        ctx.strokeStyle = '#00f5d4';
+        ctx.shadowBlur = 14;
+        ctx.shadowColor = '#00f5d4';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+
+        t += 0.07;
+        if (t >= 1) {
+          t = 0;
+          seg++;
+        }
+
+        if (seg < outline.length - 1) {
+          requestAnimationFrame(frame);
+        } else {
+          renderGlowingTree(ctx);
+          if (doneCallback) doneCallback();
+        }
+      }
+
+      frame();
+    }
+
+    function renderGlowingTree(ctx) {
+      const grad = ctx.createLinearGradient(150, 46, 150, 262);
+      grad.addColorStop(0, '#2ec4b6');
+      grad.addColorStop(0.55, '#1b7a5a');
+      grad.addColorStop(1, '#0d3b2e');
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(150, 46);
+      ctx.lineTo(104, 118); ctx.lineTo(128, 118);
+      ctx.lineTo(78, 190);  ctx.lineTo(108, 190);
+      ctx.lineTo(52, 262);  ctx.lineTo(248, 262);
+      ctx.lineTo(192, 190); ctx.lineTo(222, 190);
+      ctx.lineTo(172, 118); ctx.lineTo(196, 118);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.shadowBlur = 22;
+      ctx.shadowColor = 'rgba(0, 245, 212, 0.45)';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#ffd166';
+      ctx.stroke();
+      ctx.restore();
+
+      // أنوار الشجرة الملونة
+      const lights = [
+        { x: 150, y: 92, c: '#ff2a85' },
+        { x: 124, y: 148, c: '#ffd166' },
+        { x: 176, y: 152, c: '#00f5d4' },
+        { x: 102, y: 218, c: '#ff2a85' },
+        { x: 150, y: 205, c: '#ffd166' },
+        { x: 198, y: 220, c: '#ffd166' },
+        { x: 128, y: 246, c: '#00f5d4' },
+        { x: 176, y: 246, c: '#ff2a85' }
+      ];
+
+      lights.forEach((pt) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
+        ctx.fillStyle = pt.c;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = pt.c;
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // نجمة ذهبية متوهجة في القمة
+      drawStar(ctx, 150, 32, 5, 18, 8);
+    }
+
+    function drawStar(ctx, cx, cy, spikes, outerR, innerR) {
+      let rot = (Math.PI / 2) * 3;
+      const step = Math.PI / spikes;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.closePath();
+      ctx.fillStyle = '#ffd166';
+      ctx.shadowBlur = 20;
+      ctx.shadowColor = '#ffd166';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* ================= 4. البوت الناطق الفعلي (إنجليزي + عربي) ================= */
+    function pickVoice(langPrefix) {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      return voices.find((v) => v.lang.toLowerCase().startsWith(langPrefix.toLowerCase())) || null;
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    function speakBilingualMessage() {
+      const log = document.getElementById('botLog');
+      const wave = document.getElementById('waveBar');
+
+      if (!('speechSynthesis' in window)) {
+        log.textContent = '⚠️ المتصفح الحالي لا يدعم ميزة النطق الصوتي.';
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+
+      const enUtter = new SpeechSynthesisUtterance('Happy New Year 2027! Wishing you a bright and joyful year ahead.');
+      enUtter.lang = 'en-US';
+      enUtter.rate = 0.96;
+      enUtter.pitch = 1.05;
+      const enVoice = pickVoice('en');
+      if (enVoice) enUtter.voice = enVoice;
+
+      const arUtter = new SpeechSynthesisUtterance(
+        'كل سنة وأنتم طيبين وسنة جديدة سعيدة عليكم. يا رب 2027 تكون سنة خير وبركة وفرح وتحقيق لكل الأمنيات.'
+      );
+      arUtter.lang = 'ar-SA';
+      arUtter.rate = 0.95;
+      arUtter.pitch = 1.02;
+      const arVoice = pickVoice('ar');
+      if (arVoice) arUtter.voice = arVoice;
+
+      enUtter.onstart = () => {
+        wave.classList.add('speaking');
+        log.textContent = '🎙️ البوت يقرأ التهنئة بالإنجليزية...';
+      };
+
+      enUtter.onend = () => {
+        log.textContent = '🎙️ البوت يقرأ التهنئة بالعربية...';
+        window.speechSynthesis.speak(arUtter);
+      };
+
+      enUtter.onerror = () => {
+        // لو صوت الإنجليزي لم يعمل ينتقل مباشرة للعربية
+        window.speechSynthesis.speak(arUtter);
+      };
+
+      arUtter.onstart = () => {
+        wave.classList.add('speaking');
+        log.textContent = '🎙️ البوت يقرأ التهنئة بالعربية...';
+      };
+
+      arUtter.onend = () => {
+        wave.classList.remove('speaking');
+        log.textContent = '✨ تمت قراءة التهنئة بالكامل!';
+      };
+
+      arUtter.onerror = () => {
+        wave.classList.remove('speaking');
+        log.textContent = 'تأكد من تفعيل الصوت في المتصفح أو النظام واضغط مرة أخرى.';
+      };
+
+      window.speechSynthesis.speak(enUtter);
+    }
+
+    /* ================= 5. تشغيل التجربة الكاملة عند الضغط ================= */
+    function begin2027Experience() {
+      const btn = document.getElementById('startBtn');
+      const cd = document.getElementById('countdown');
+      btn.disabled = true;
+      cd.style.display = 'block';
+
+      let count = 3;
+      cd.textContent = count;
+
+      const timer = setInterval(() => {
+        count--;
+        if (count > 0) {
+          cd.textContent = count;
+        } else {
+          clearInterval(timer);
+          cd.textContent = '2027!';
+          triggerFireworksBurst(10);
+
+          setTimeout(() => {
+            document.getElementById('portalGate').classList.add('hidden');
+            const card = document.getElementById('celebrationCard');
+            card.classList.add('active');
+
+            // تشغيل لحن الكريسماس فور بدء الرسم
+            startFestiveMusic();
+
+            // رسم الشجرة ثم إظهار النصوص وتشغيل البوت الناطق
+            drawAnimatedTree(() => {
+              document.getElementById('enText').classList.add('reveal');
+              document.getElementById('arBox').classList.add('reveal');
+              triggerFireworksBurst(8);
+
+              setTimeout(() => {
+                speakBilingualMessage();
+              }, 600);
+            });
+          }, 550);
+        }
+      }, 650);
+    }
+  </script>
+</body>
+</html>
